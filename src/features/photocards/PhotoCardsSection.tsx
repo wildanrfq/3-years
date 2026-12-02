@@ -6,7 +6,7 @@ import {
   useMotionValue,
   useTransform,
 } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Layers, LayoutGrid } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowRight, Layers, LayoutGrid } from 'lucide-react';
 import { content, PhotoCardItem, SectionId } from '../../config/content';
 import { assetUrl } from '../../lib/assets';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -43,6 +43,7 @@ export default function PhotoCardsSection({
     movedId: null,
   }));
   const [flippedMap, setFlippedMap] = useState<Record<number, boolean>>({});
+  const [hintDismissed, setHintDismissed] = useState(false);
   const [gyroEnabled, setGyroEnabled] = useState(false);
   const [gyroTilt, setGyroTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
 
@@ -94,6 +95,7 @@ export default function PhotoCardsSection({
   const toggleFlip = useCallback(
     (cardIdx: number) => {
       void requestGyroOnFirstTap();
+      setHintDismissed(true);
       setFlippedMap((prev) => ({ ...prev, [cardIdx]: !prev[cardIdx] }));
     },
     [requestGyroOnFirstTap]
@@ -135,6 +137,7 @@ export default function PhotoCardsSection({
 
   const topCardIndex = deck.order[0] ?? 0;
   const visibleSlice = deck.order.slice(0, 3);
+  const showHint = !hintDismissed && topCardIndex === 0;
 
   return (
     <SectionShell
@@ -215,6 +218,32 @@ export default function PhotoCardsSection({
                         />
                       );
                     })}
+                </AnimatePresence>
+
+                <AnimatePresence>
+                  {showHint && (
+                    <motion.button
+                      key="click-me-hint"
+                      type="button"
+                      onClick={() => toggleFlip(0)}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ duration: reducedMotion ? 0.15 : 0.4, ease: GENTLE_EASE }}
+                      aria-label="tap the photo to flip it"
+                      className="focus-ring absolute -top-6 right-0 z-30 inline-flex items-center gap-1 rounded-pill bg-cream/90 px-2.5 py-0.5 font-hand text-lg font-semibold leading-tight text-sage-700 shadow-sage-sm"
+                    >
+                      <span>click me</span>
+                      <motion.span
+                        aria-hidden="true"
+                        animate={reducedMotion ? undefined : { x: [0, -3, 0], y: [0, 3, 0] }}
+                        transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+                        className="inline-flex"
+                      >
+                        <ArrowDownLeft className="h-4 w-4" />
+                      </motion.span>
+                    </motion.button>
+                  )}
                 </AnimatePresence>
               </div>
 

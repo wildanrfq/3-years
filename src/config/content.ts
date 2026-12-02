@@ -284,7 +284,7 @@ export const content: ContentConfig = {
   // ==========================================================================
   partnerName: 'love', // Your partner's nickname (used in PIN Gate, Welcome Screen, Main Menu)
   myName: 'wildan', // Your name (used in Welcome Screen description)
-  startDate: '2023-11-26T00:00:00+07:00', // Anniversary start date (ISO format with +07:00 WIB) -> drives time together & rewind day count
+  startDate: '2023-12-02T00:00:00+07:00', // Anniversary start date (ISO format with +07:00 WIB) -> drives time together & rewind day count
   siteTitle: 'our three years', // Shown in: Browser tab title, Welcome Screen badge, Main Menu heading
 
   // ==========================================================================
@@ -564,7 +564,7 @@ export const content: ContentConfig = {
       photo: 'photos/photocard-5.jpg', // Image on photo cards #5
       caption: 'two goofy faces',
       date: 'library date',
-      backNote: 'cute faces of ours taken with my laptop in the library',
+      backNote: 'cute faces of ours taken with my laptop in the library.',
     },
     {
       photo: 'photos/photocard-6.jpg', // Image on photo cards #6

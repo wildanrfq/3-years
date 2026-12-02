@@ -307,7 +307,7 @@ export const content: ContentConfig = {
     clearButton: 'clear', // Clear button on PIN keypad
   },
   welcomeSplash: {
-    dedicationText: 'this website is made specially for indah fitria sari.', // Shown on opening heart animation screen before PIN Gate
+    dedicationText: 'this website is made specially for indah fitria sari. ❤️', // Shown on opening heart animation screen before PIN Gate
   },
 
   // ==========================================================================

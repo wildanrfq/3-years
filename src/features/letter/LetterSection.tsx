@@ -9,6 +9,8 @@ import { SectionShell } from '../../components/SectionShell';
 import { SquishyButton } from '../../components/SquishyButton';
 import { Mascot } from '../../components/Mascot';
 import { GreenFlower } from '../../components/GreenFlower';
+import { BlinkingCaret } from '../../components/BlinkingCaret';
+import { getTypingCharDelay, TYPEWRITER_INITIAL_DELAY_MS } from '../../lib/typing';
 
 interface LetterSectionProps {
   onBackToHub: () => void;
@@ -106,13 +108,6 @@ export default function LetterSection({
     let charPos = 0;
     let cancelled = false;
 
-    const getDelay = (ch: string) => {
-      if (ch === '.' || ch === '!' || ch === '?') return 420;
-      if (ch === ',') return 220;
-      if (ch === ' ') return 36;
-      return 42 + Math.round(Math.random() * 24);
-    };
-
     const step = () => {
       if (cancelled) return;
 
@@ -121,7 +116,7 @@ export default function LetterSection({
           const ch = titleText[titlePos];
           titlePos += 1;
           setTypedTitleCount(titlePos);
-          typingTimerRef.current = window.setTimeout(step, getDelay(ch));
+          typingTimerRef.current = window.setTimeout(step, getTypingCharDelay(ch));
           return;
         }
         phase = 'body';
@@ -141,7 +136,7 @@ export default function LetterSection({
             copy[currentParaIdx] = nextCharPos;
             return copy;
           });
-          typingTimerRef.current = window.setTimeout(step, getDelay(ch));
+          typingTimerRef.current = window.setTimeout(step, getTypingCharDelay(ch));
           return;
         }
         paraIdx += 1;
@@ -154,7 +149,7 @@ export default function LetterSection({
       fireHugHearts(28);
     };
 
-    typingTimerRef.current = window.setTimeout(step, 300);
+    typingTimerRef.current = window.setTimeout(step, TYPEWRITER_INITIAL_DELAY_MS);
     return () => {
       cancelled = true;
       if (typingTimerRef.current !== null) {
@@ -426,14 +421,5 @@ export default function LetterSection({
         </AnimatePresence>
       </div>
     </SectionShell>
-  );
-}
-
-function BlinkingCaret() {
-  return (
-    <span
-      aria-hidden="true"
-      className="ml-0.5 inline-block h-[1em] w-0.5 translate-y-0.5 animate-pulse bg-sage-600"
-    />
   );
 }

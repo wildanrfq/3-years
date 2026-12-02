@@ -1,13 +1,19 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { content } from '../../config/content';
 import { Mascot } from '../../components/Mascot';
 import { SquishyButton } from '../../components/SquishyButton';
 import { GreenFlower } from '../../components/GreenFlower';
+import { BlinkingCaret } from '../../components/BlinkingCaret';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { ThemeMode } from '../../hooks/useTheme';
 import { GENTLE_EASE } from '../../lib/motion';
+import {
+  getTypingCharDelay,
+  splitTypingUnits,
+  TYPEWRITER_INITIAL_DELAY_MS,
+} from '../../lib/typing';
 
 const AmbientScene = lazy(() => import('../../three/AmbientScene'));
 
@@ -27,6 +33,59 @@ export function IntroScreen({
   onStart,
 }: IntroScreenProps) {
   const reducedMotion = useReducedMotion();
+  const fullDescription = useMemo(
+    () =>
+      content.intro.description
+        .replace('{myName}', myName)
+        .replace('{partnerName}', partnerName),
+    [myName, partnerName]
+  );
+  const units = useMemo(() => splitTypingUnits(fullDescription), [fullDescription]);
+  const [typedCount, setTypedCount] = useState<number>(() =>
+    reducedMotion ? units.length : 0
+  );
+  const timerRef = useRef<number | null>(null);
+
+  const finishTyping = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setTypedCount(units.length);
+  }, [units.length]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setTypedCount(units.length);
+      return;
+    }
+
+    let pos = 0;
+    let cancelled = false;
+    setTypedCount(0);
+
+    const step = () => {
+      if (cancelled) return;
+      if (pos < units.length) {
+        const ch = units[pos];
+        pos += 1;
+        setTypedCount(pos);
+        timerRef.current = window.setTimeout(step, getTypingCharDelay(ch));
+      }
+    };
+
+    timerRef.current = window.setTimeout(step, TYPEWRITER_INITIAL_DELAY_MS);
+    return () => {
+      cancelled = true;
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [reducedMotion, units]);
+
+  const isTyping = typedCount < units.length;
+  const visibleDescription = isTyping ? units.slice(0, typedCount).join('') : fullDescription;
 
   return (
     <main className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden px-4 pb-12 pt-20 sm:pt-14">
@@ -75,10 +134,20 @@ export function IntroScreen({
           {content.intro.heading}
         </h1>
 
-        <p className="mt-3 text-sm leading-relaxed text-sage-700 sm:text-base">
-          {content.intro.description
-            .replace('{myName}', myName)
-            .replace('{partnerName}', partnerName)}
+        <p
+          onClick={isTyping ? finishTyping : undefined}
+          className={`relative mt-3 w-full text-sm leading-relaxed text-sage-700 sm:text-base ${
+            isTyping ? 'cursor-pointer' : ''
+          }`}
+        >
+          <span className="invisible select-none" aria-hidden="true">
+            {fullDescription}
+          </span>
+          <span className="sr-only">{fullDescription}</span>
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 block text-center">
+            {visibleDescription}
+            {isTyping && <BlinkingCaret />}
+          </span>
         </p>
 
         <div className="mt-7 flex w-full flex-col items-center gap-3">
